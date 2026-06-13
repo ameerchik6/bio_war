@@ -20,7 +20,7 @@ class PVPService:
         self.infection_repo = InfectionRepository(session)
         self.lab_repo = LaboratoryRepository(session)
 
-    async def attack(self, attacker, target, pathogens: int) -> dict:
+    async def attack(self, attacker, target, pathogens: int, chat_id: int = None) -> dict:
         if pathogens > attacker.pathogens:
             return {"success": False, "message": "Недостаточно патогенов!"}
         if pathogens > MAX_PATHOGENS_PER_ATTACK:

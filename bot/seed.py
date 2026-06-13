@@ -9,6 +9,12 @@ from bot.models.research import Research
 
 async def seed_data():
     async with async_session() as session:
+        from sqlalchemy import select
+        result = await session.execute(select(VirusType).limit(1))
+        if result.scalar() is not None:
+            print("Seed data already exists, skipping.")
+            return
+
         viruses = [
             VirusType(name="Грипп", rarity="common", attack_multiplier=1.0, production_cost=100, drop_chance=0.5),
             VirusType(name="Корона", rarity="rare", attack_multiplier=1.5, production_cost=250, drop_chance=0.3),

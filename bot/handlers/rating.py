@@ -20,5 +20,5 @@ async def cmd_top(message: Message, session):
         return
 
     user_repo = UserRepository(session)
-    top = await user_repo.get_top_users(10, "experience")
+    top = await user_repo.get_top_users(10, "experience", message.chat.id)
     await message.answer(format_top_users(top))

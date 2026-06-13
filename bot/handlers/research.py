@@ -9,14 +9,18 @@ router = Router()
 
 @router.message(F.text.startswith("!исследования"))
 async def cmd_researches(message: Message, session):
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(
-        message.from_user.id, message.from_user.username, message.from_user.first_name
-    )
-    research_service = ResearchService(session)
-    researches = await research_service.get_all_researches()
-    user_researches = await research_service.get_user_researches(user.id)
-    await message.answer(format_research_list(researches, user_researches))
+    try:
+        user_service = UserService(session)
+        user = await user_service.get_or_create_user(
+            message.from_user.id, message.chat.id, message.from_user.username, message.from_user.first_name
+        )
+        research_service = ResearchService(session)
+        await research_service.check_completed(user.id)
+        researches = await research_service.get_all_researches()
+        user_researches = await research_service.get_user_researches(user.id)
+        await message.answer(format_research_list(researches, user_researches))
+    except Exception as e:
+        await message.answer("❌ Ошибка при загрузке исследований. Попробуйте позже.")
 
 
 @router.message(F.text.startswith("!исследовать"))
@@ -32,10 +36,13 @@ async def cmd_research(message: Message, session):
         await message.answer("Укажите номер!")
         return
 
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(
-        message.from_user.id, message.from_user.username, message.from_user.first_name
-    )
-    research_service = ResearchService(session)
-    success, msg = await research_service.start_research(user, research_id)
-    await message.answer(msg)
+    try:
+        user_service = UserService(session)
+        user = await user_service.get_or_create_user(
+            message.from_user.id, message.chat.id, message.from_user.username, message.from_user.first_name
+        )
+        research_service = ResearchService(session)
+        success, msg = await research_service.start_research(user, research_id)
+        await message.answer(msg)
+    except Exception as e:
+        await message.answer("❌ Ошибка при запуске исследования. Попробуйте позже.")

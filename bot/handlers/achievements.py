@@ -10,7 +10,7 @@ router = Router()
 async def cmd_achievements(message: Message, session):
     user_service = UserService(session)
     user = await user_service.get_or_create_user(
-        message.from_user.id, message.from_user.username, message.from_user.first_name
+        message.from_user.id, message.chat.id, message.from_user.username, message.from_user.first_name
     )
     ach_repo = AchievementRepository(session)
     achievements = await ach_repo.get_all_achievements()

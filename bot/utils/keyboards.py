@@ -83,3 +83,32 @@ def back_keyboard(user_id: int) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text="◀️ Назад", callback_data=f"back:{user_id}"),
         ],
     ])
+
+
+def profile_keyboard(user_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="🔬 Лаборатория", callback_data=f"profile_lab:{user_id}"),
+            InlineKeyboardButton(text="📦 Инвентарь", callback_data=f"profile_inventory:{user_id}"),
+        ],
+        [
+            InlineKeyboardButton(text="🛒 Магазин", callback_data=f"profile_shop:{user_id}"),
+        ],
+    ])
+
+
+def daily_keyboard(user_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="🎁 Забрать награду", callback_data=f"daily_claim:{user_id}"),
+        ],
+    ])
+
+
+def inventory_keyboard(user_id: int, item_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="✅ Использовать", callback_data=f"use_item:{user_id}:{item_id}"),
+            InlineKeyboardButton(text="🗑️ Выбросить", callback_data=f"drop_item:{user_id}:{item_id}"),
+        ],
+    ])

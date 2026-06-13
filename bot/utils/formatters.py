@@ -30,17 +30,33 @@ def format_user_profile(user, lab, disease=None) -> str:
     return text
 
 
-def format_lab_info(user, lab, disease_reduction=0) -> str:
+def format_lab_info(user, lab, disease_reduction=0, disease=None) -> str:
     from bot.utils.formulas import calculate_production_rate
     rate = calculate_production_rate(lab.level, disease_reduction)
-    return (
+    level = calculate_exp_level(user.experience)
+    title = calculate_level_title(level)
+    text = (
         f"🔬 **Лаборатория** (Ур. {lab.level})\n\n"
+        f"📊 Ранг: {title} (Ур. {level})\n"
         f"🦠 Патогены: {user.pathogens}\n"
-        f"⚡ Производство: {rate}/час\n"
+        f"⚡ Производство: {rate}/час\n\n"
+        f"💰 Монеты: {user.coins}\n"
+        f"🧬 Биоматериал: {user.biomaterial}\n"
+        f"💎 Кристаллы: {user.crystals}\n"
+        f"⭐ Опыт: {user.experience}\n\n"
         f"⚔️ Атака: {user.attack_level}\n"
         f"🛡️ Защита: {user.defense_level}\n"
-        f"⭐ Опыт: {user.experience}\n"
+        f"🏆 Победы: {user.wins} | Поражения: {user.losses}\n"
     )
+    if disease:
+        text += (
+            f"\n🤒 **Болезнь:** {disease.disease_type}\n"
+            f"📉 Производство: -{disease.production_reduction}%\n"
+            f"📉 Защита: -{disease.defense_reduction}%\n"
+            f"📉 Доход: -{disease.income_reduction}%\n"
+            f"⏰ До: {disease.expires_at.strftime('%d.%m %H:%M')}\n"
+        )
+    return text
 
 
 def format_virus_inventory(viruses) -> str:
@@ -62,9 +78,13 @@ def format_inventory(items) -> str:
 
 
 def format_shop(items) -> str:
+    if not items:
+        return "🏪 **Магазин:**\n\nТовары отсутствуют."
     text = "🏪 **Магазин:**\n\n"
     for item in items:
-        text += f"• {item.name} — {item.price} монет\n  {item.description}\n\n"
+        desc = f"\n  {item.description}" if item.description else ""
+        text += f"#{item.id} • {item.name} — {item.price} монет{desc}\n\n"
+    text += "Купить: `!купить <номер>` | Продать: `!продать <номер>`"
     return text
 
 

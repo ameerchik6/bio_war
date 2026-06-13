@@ -3,7 +3,7 @@ from aiogram import Router
 from bot.handlers import (
     start, lab, pvp, virus, inventory, shop,
     alliance, research, raid, daily, achievements,
-    quests, rating, black_market, treatment, admin, help
+    quests, rating, black_market, treatment, admin, help, profile
 )
 
 
@@ -25,3 +25,4 @@ def setup_handlers(router: Router) -> None:
     router.include_router(treatment.router)
     router.include_router(admin.router)
     router.include_router(help.router)
+    router.include_router(profile.router)

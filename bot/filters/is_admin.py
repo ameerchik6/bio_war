@@ -5,4 +5,4 @@ from bot.config import settings
 
 class IsAdminFilter(BaseFilter):
     async def __call__(self, message: Message) -> bool:
-        return message.from_user.id in settings.ADMIN_IDS
+        return message.from_user.id in settings.admin_ids

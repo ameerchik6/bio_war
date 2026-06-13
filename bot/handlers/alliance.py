@@ -25,41 +25,54 @@ async def cmd_alliance(message: Message, session):
         return
 
     action = parts[1].lower()
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(
-        message.from_user.id, message.from_user.username, message.from_user.first_name
-    )
-    alliance_service = AllianceService(session)
+    try:
+        user_service = UserService(session)
+        user = await user_service.get_or_create_user(
+            message.from_user.id, message.chat.id, message.from_user.username, message.from_user.first_name
+        )
+        alliance_service = AllianceService(session)
 
-    if action == "создать":
-        if len(parts) < 3:
-            await message.answer("Укажите имя альянса: !альянс создать <имя>")
-            return
-        success, msg = await alliance_service.create_alliance(user, parts[2])
-        await message.answer(msg)
+        if action == "создать":
+            if len(parts) < 3:
+                await message.answer("Укажите имя альянса: !альянс создать <имя>")
+                return
+            success, msg = await alliance_service.create_alliance(user, parts[2])
+            await message.answer(msg)
 
-    elif action == "вступить":
-        if len(parts) < 3:
-            await message.answer("Укажите имя альянса: !альянс вступить <имя>")
-            return
-        success, msg = await alliance_service.join_alliance(user, parts[2])
-        await message.answer(msg)
+        elif action == "вступить":
+            if len(parts) < 3:
+                await message.answer("Укажите имя альянса: !альянс вступить <имя>")
+                return
+            success, msg = await alliance_service.join_alliance(user, parts[2])
+            await message.answer(msg)
 
-    elif action == "выйти":
-        success, msg = await alliance_service.leave_alliance(user)
-        await message.answer(msg)
+        elif action == "выйти":
+            success, msg = await alliance_service.leave_alliance(user)
+            await message.answer(msg)
 
-    elif action == "информация":
-        alliance, result = await alliance_service.get_alliance_info(user)
-        if alliance:
-            await message.answer(format_alliance_info(alliance, result))
-        else:
+        elif action == "информация":
+            alliance, result = await alliance_service.get_alliance_info(user)
+            if alliance:
+                await message.answer(format_alliance_info(alliance, result))
+            else:
+                await message.answer(result)
+
+        elif action == "топ":
+            alliance_repo = AllianceRepository(session)
+            top = await alliance_repo.get_top_alliances(10)
+            result = "🏴 **Топ альянсов:**\n\n"
+            for i, a in enumerate(top, 1):
+                result += f"{i}. {a.name} — {a.total_score} очков\n"
             await message.answer(result)
 
-    elif action == "топ":
-        alliance_repo = AllianceRepository(session)
-        top = await alliance_repo.get_top_alliances(10)
-        result = "🏴 **Топ альянсов:**\n\n"
-        for i, a in enumerate(top, 1):
-            result += f"{i}. {a.name} — {a.total_score} очков\n"
-        await message.answer(result)
+        else:
+            await message.answer(
+                "Неизвестная команда. Доступно:\n"
+                "!альянс создать <имя>\n"
+                "!альянс вступить <имя>\n"
+                "!альянс выйти\n"
+                "!альянс информация\n"
+                "!альянс топ"
+            )
+    except Exception as e:
+        await message.answer("❌ Ошибка при выполнении команды. Попробуйте позже.")

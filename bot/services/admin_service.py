@@ -8,8 +8,8 @@ class AdminService:
         self.session = session
         self.user_repo = UserRepository(session)
 
-    async def give_money(self, admin_id: int, target_telegram_id: int, amount: int) -> tuple[bool, str]:
-        user = await self.user_repo.get_by_telegram_id(target_telegram_id)
+    async def give_money(self, admin_id: int, target_telegram_id: int, amount: int, chat_id: int = None) -> tuple[bool, str]:
+        user = await self.user_repo.get_by_telegram_id(target_telegram_id, chat_id)
         if not user:
             return False, "Игрок не найден!"
         user.coins += amount
@@ -17,16 +17,16 @@ class AdminService:
         await self.session.flush()
         return True, f"Выдано {amount} монет игроку {target_telegram_id}."
 
-    async def ban_user(self, admin_id: int, target_telegram_id: int) -> tuple[bool, str]:
-        result = await self.user_repo.ban_user(target_telegram_id)
+    async def ban_user(self, admin_id: int, target_telegram_id: int, chat_id: int = None) -> tuple[bool, str]:
+        result = await self.user_repo.ban_user(target_telegram_id, chat_id)
         if result:
             await self._log(admin_id, "ban", target_telegram_id)
             await self.session.flush()
             return True, f"Игрок {target_telegram_id} забанен."
         return False, "Игрок не найден!"
 
-    async def unban_user(self, admin_id: int, target_telegram_id: int) -> tuple[bool, str]:
-        result = await self.user_repo.unban_user(target_telegram_id)
+    async def unban_user(self, admin_id: int, target_telegram_id: int, chat_id: int = None) -> tuple[bool, str]:
+        result = await self.user_repo.unban_user(target_telegram_id, chat_id)
         if result:
             await self._log(admin_id, "unban", target_telegram_id)
             await self.session.flush()

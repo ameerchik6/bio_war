@@ -15,6 +15,7 @@ async def cmd_lab(message: Message, session):
     user_service = UserService(session)
     user = await user_service.get_or_create_user(
         message.from_user.id,
+        message.chat.id,
         message.from_user.username,
         message.from_user.first_name,
     )
@@ -25,9 +26,9 @@ async def cmd_lab(message: Message, session):
 
     inf_repo = InfectionRepository(session)
     disease = await inf_repo.get_active_disease(user.id)
-    disease_reduction = disease.defense_reduction if disease else 0
+    disease_reduction = disease.production_reduction if disease else 0
 
-    text = format_lab_info(user, lab, disease_reduction)
+    text = format_lab_info(user, lab, disease_reduction, disease)
     await message.answer(text, reply_markup=lab_keyboard(message.from_user.id))
 
 
@@ -39,7 +40,7 @@ async def cb_lab_upgrade(callback: CallbackQuery, session):
         return
 
     user_service = UserService(session)
-    user = await user_service.get_user(callback.from_user.id)
+    user = await user_service.get_user(callback.from_user.id, callback.message.chat.id)
     if not user:
         await callback.answer("Сначала начните игру!", show_alert=True)
         return
@@ -50,8 +51,11 @@ async def cb_lab_upgrade(callback: CallbackQuery, session):
     if success:
         lab_repo = LaboratoryRepository(session)
         lab = await lab_repo.get_or_create(user.id)
+        inf_repo = InfectionRepository(session)
+        disease = await inf_repo.get_active_disease(user.id)
+        disease_reduction = disease.production_reduction if disease else 0
         await callback.message.edit_text(
-            format_lab_info(user, lab),
+            format_lab_info(user, lab, disease_reduction, disease),
             reply_markup=lab_keyboard(user_id)
         )
 
@@ -64,7 +68,7 @@ async def cb_attack_upgrade(callback: CallbackQuery, session):
         return
 
     user_service = UserService(session)
-    user = await user_service.get_user(callback.from_user.id)
+    user = await user_service.get_user(callback.from_user.id, callback.message.chat.id)
     if not user:
         await callback.answer("Сначала начните игру!", show_alert=True)
         return
@@ -82,7 +86,7 @@ async def cb_defense_upgrade(callback: CallbackQuery, session):
         return
 
     user_service = UserService(session)
-    user = await user_service.get_user(callback.from_user.id)
+    user = await user_service.get_user(callback.from_user.id, callback.message.chat.id)
     if not user:
         await callback.answer("Сначала начните игру!", show_alert=True)
         return

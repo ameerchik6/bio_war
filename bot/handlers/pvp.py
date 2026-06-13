@@ -12,6 +12,7 @@ async def cmd_infect(message: Message, session):
     user_service = UserService(session)
     user = await user_service.get_or_create_user(
         message.from_user.id,
+        message.chat.id,
         message.from_user.username,
         message.from_user.first_name,
     )
@@ -30,14 +31,23 @@ async def cmd_infect(message: Message, session):
     if message.reply_to_message:
         target_id = message.reply_to_message.from_user.id
     else:
-        match = re.search(r'(\d{5,})', text)
+        match = re.search(r'@(\w+)', text)
         if match:
-            target_id = int(match.group(1))
+            username = match.group(1)
+            target_user = await user_service.get_user_by_username(username, message.chat.id)
+            if target_user:
+                target_id = target_user.telegram_id
+        else:
+            match = re.search(r'(\d{5,})', text)
+            if match:
+                target_id = int(match.group(1))
 
     if target_id is None:
         await message.answer(
             "Укажите цель: ответом на сообщение, @username или Telegram ID.\n"
-            "Пример: !заразить 100 (ответом на сообщение)"
+            "Примеры:\n"
+            "• !заразить 100 (ответом на сообщение)\n"
+            "• !заразить @username 50"
         )
         return
 
@@ -45,7 +55,7 @@ async def cmd_infect(message: Message, session):
         await message.answer("Нельзя заражать себя!")
         return
 
-    target = await user_service.get_user(target_id)
+    target = await user_service.get_user(target_id, message.chat.id)
     if not target:
         await message.answer("Цель не найдена! Она должна быть зарегистрирована.")
         return

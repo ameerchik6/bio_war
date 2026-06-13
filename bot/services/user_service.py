@@ -12,8 +12,8 @@ class UserService:
         self.user_repo = UserRepository(session)
         self.lab_repo = LaboratoryRepository(session)
 
-    async def get_or_create_user(self, telegram_id: int, username: str = None, first_name: str = None) -> User:
-        return await self.user_repo.get_or_create(telegram_id, username, first_name)
+    async def get_or_create_user(self, telegram_id: int, chat_id: int = None, username: str = None, first_name: str = None) -> User:
+        return await self.user_repo.get_or_create(telegram_id, chat_id, username, first_name)
 
     async def collect_pathogens(self, user: User) -> int:
         lab = await self.lab_repo.get_or_create(user.id)
@@ -31,9 +31,12 @@ class UserService:
     async def add_experience(self, user: User, amount: int) -> User:
         return await self.user_repo.add_experience(user, amount)
 
-    async def is_banned(self, telegram_id: int) -> bool:
-        user = await self.user_repo.get_by_telegram_id(telegram_id)
+    async def is_banned(self, telegram_id: int, chat_id: int = None) -> bool:
+        user = await self.user_repo.get_by_telegram_id(telegram_id, chat_id)
         return user.is_banned if user else False
 
-    async def get_user(self, telegram_id: int) -> User | None:
-        return await self.user_repo.get_by_telegram_id(telegram_id)
+    async def get_user(self, telegram_id: int, chat_id: int = None) -> User | None:
+        return await self.user_repo.get_by_telegram_id(telegram_id, chat_id)
+
+    async def get_user_by_username(self, username: str, chat_id: int = None) -> User | None:
+        return await self.user_repo.get_by_username(username, chat_id)

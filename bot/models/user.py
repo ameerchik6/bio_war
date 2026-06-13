@@ -1,12 +1,16 @@
-from sqlalchemy import Column, BigInteger, Integer, String, DateTime, Boolean, func
+from sqlalchemy import Column, BigInteger, Integer, String, DateTime, Boolean, Sequence, UniqueConstraint, func
 from bot.db.base import Base
 
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        UniqueConstraint("telegram_id", "chat_id", name="uq_user_telegram_chat"),
+    )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=False)
-    telegram_id = Column(BigInteger, unique=True, nullable=False, index=True)
+    id = Column(BigInteger, Sequence("users_id_seq"), primary_key=True)
+    telegram_id = Column(BigInteger, nullable=False, index=True)
+    chat_id = Column(BigInteger, nullable=True, index=True)
     username = Column(String(255), nullable=True)
     first_name = Column(String(255), nullable=True)
     lab_level = Column(Integer, default=1)
