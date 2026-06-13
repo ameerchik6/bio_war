@@ -27,7 +27,7 @@ async def cmd_inventory(message: Message, session):
         if item.quantity > 0:
             await message.answer(
                 f"📦 {item.name} (x{item.quantity})",
-                reply_markup=inventory_keyboard(user.id, item.item_id)
+                reply_markup=inventory_keyboard(user.telegram_id, item.item_id)
             )
 
 
