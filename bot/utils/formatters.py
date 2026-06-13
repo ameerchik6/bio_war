@@ -73,7 +73,7 @@ def format_inventory(items) -> str:
         return "📦 Инвентарь пуст."
     text = "📦 **Инвентарь:**\n\n"
     for inv in items:
-        text += f"• {inv.item.name}: {inv.quantity}\n"
+        text += f"• {inv.name}: {inv.quantity}\n"
     return text
 
 
